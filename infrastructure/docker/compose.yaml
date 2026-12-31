@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: financialplatform-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: financialplatform
+      POSTGRES_PASSWORD: localdevpassword
+      POSTGRES_DB: financialplatform
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U financialplatform -d financialplatform
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

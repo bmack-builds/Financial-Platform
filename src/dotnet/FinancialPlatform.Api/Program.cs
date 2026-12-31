@@ -1,8 +1,17 @@
 using FinancialPlatform.Api.Models;
 using FinancialPlatform.Api.Validation;
 using FinancialPlatform.Api.Services;
+using FinancialPlatform.Api.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// This registers the database context with ASP.NET Core's dependency injection container.
+builder.Services.AddDbContext<FinancialPlatformDbContext>( 
+    options =>
+        options.UseNpgsql(
+            builder.Configuration.GetConnectionString(
+                "FinancialPlatform")));
 
 // Register dependencies
 builder.Services.AddSingleton<IAccountService, AccountService>();
