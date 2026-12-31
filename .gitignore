@@ -481,3 +481,6 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 .vscode/
+.venv/
+__pycache__/
+.pytest_cache/
