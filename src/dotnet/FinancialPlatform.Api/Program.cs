@@ -1,34 +1,26 @@
 using FinancialPlatform.Api.Models;
 using FinancialPlatform.Api.Validation;
+using FinancialPlatform.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Register dependencies
+builder.Services.AddSingleton<IAccountService, AccountService>();
+
 var app = builder.Build();
 
-var accounts = new List<Account>
+// GET: Retrieve all accounts
+app.MapGet("/api/v1/accounts",
+    (IAccountService accountService) =>
 {
-    new Account
-    {
-        AccountId = 1001,
-        AccountName = "Jane Smith IRA",
-        Balance = 125000.00m
-    },
-    new Account
-    {
-        AccountId = 1002,
-        AccountName = "Jason Duval Individual",
-        Balance = 85000.00m
-    }
-};
-// get http all accounts
-app.MapGet("/api/v1/accounts", () =>
-{
-    return Results.Ok(accounts);
+    return Results.Ok(accountService.GetAll());
 });
-// get http one account by ID
-app.MapGet("/api/v1/accounts/{id:int}", (int id) =>
+
+// GET: Retrieve account by ID
+app.MapGet("/api/v1/accounts/{id:int}",
+    (int id, IAccountService accountService) =>
 {
-    var account = accounts.FirstOrDefault(a => a.AccountId == id);
+    var account = accountService.GetById(id);
 
     if (account is null)
     {
@@ -38,7 +30,7 @@ app.MapGet("/api/v1/accounts/{id:int}", (int id) =>
     return Results.Ok(account);
 });
 
-// POST: Validate account information without saving
+// POST: Validate account information
 app.MapPost("/api/v1/accounts/validate",
     (CreateAccountRequest request) =>
 {
@@ -56,9 +48,10 @@ app.MapPost("/api/v1/accounts/validate",
     });
 });
 
-// POST: Create a new account
+// POST: Create account
 app.MapPost("/api/v1/accounts",
-    (CreateAccountRequest request) =>
+    (CreateAccountRequest request,
+     IAccountService accountService) =>
 {
     var errors = AccountValidator.Validate(request);
 
@@ -67,16 +60,7 @@ app.MapPost("/api/v1/accounts",
         return Results.ValidationProblem(errors);
     }
 
-    var nextId = accounts.Max(a => a.AccountId) + 1;
-
-    var account = new Account
-    {
-        AccountId = nextId,
-        AccountName = request.AccountName!.Trim(),
-        Balance = request.Balance
-    };
-
-    accounts.Add(account);
+    var account = accountService.Create(request);
 
     return Results.Created(
         $"/api/v1/accounts/{account.AccountId}",
